@@ -1,0 +1,205 @@
+# AMODA Scanner Configuration
+# =========================
+
+# General Settings
+version: "1.0.0"
+timestamp: "2025-09-25T12:00:00Z"
+
+# Scan Configuration
+scan:
+  threads: 10
+  max_rate: 10
+  timeout: 30
+  retries: 3
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+
+# Target Configuration
+target:
+  scope:
+    - "*.example.com"  # Add your target domains here
+  exclude:
+    - "dev-*"
+    - "staging.*"
+    - "test.*"
+
+# Passive Scanning
+passive:
+  subfinder:
+    sources: "dns,crtsh,threatcrowd,otx,alienvault"
+  amass:
+    passive: true
+    timeout: 10
+  wayback:
+    timeout: 10
+
+# Active Scanning (requires --active flag)
+active:
+  enabled: false
+  ports: "80,443,8080,8443,3000,8000,8081,8888,8880,9999,9000"
+  rate_limit: "10"
+  threads: 10
+  wordlist: "/path/to/wordlist.txt"  # Default wordlist for directory brute-forcing
+  extensions: "php,aspx,jsp,html,js,json"
+
+# Vulnerability Scanning
+vulnerability:
+  nuclei:
+    templates: "cves/"
+    severity: "low,medium,high,critical"
+    rate_limit: 50
+  dalfox:
+    blind: "https://your-burp-collaborator.net"  # Replace with your blind XSS server
+    worker: 20
+  sqlmap:
+    level: 3
+    risk: 2
+
+# Reporting
+report:
+  format: "json,html"
+  output_dir: "./reports"
+  include_request: false
+  include_response: false
+
+# Notifications (optional)
+notifications:
+  slack:
+    webhook_url: ""
+    channel: "#security-scans"
+  email:
+    enabled: false
+    smtp_server: "smtp.example.com"
+    smtp_port: 587
+    username: "user@example.com"
+    password: "your-password"
+    from: "amoda-scanner@example.com"
+    to: "security-team@example.com"
+
+# API Keys (if needed)
+api_keys:
+  securitytrails: "your-api-key"
+  shodan: "your-api-key"
+  virustotal: "your-api-key"
+  binaryedge: "your-api-key"
+  censys_id: "your-censys-id"
+  censys_secret: "your-censys-secret"
+
+# HTTP Configuration
+http:
+  proxy: ""  # e.g., "http://127.0.0.1:8080" for Burp Suite
+  timeout: 10
+  retries: 3
+  redirects: true
+  max_redirects: 5
+  headers:
+    User-Agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"
+    Accept-Language: "en-US,en;q=0.5"
+    Connection: "keep-alive"
+
+# Rate Limiting
+rate_limits:
+  per_second: 10
+  per_minute: 60
+  per_hour: 1000
+
+# Logging
+logging:
+  level: "info"  # debug, info, warning, error, critical
+  file: "amoda-scan.log"
+  max_size: 10  # MB
+  backups: 5
+
+# Advanced Settings
+advanced:
+  debug: false
+  verbose: false
+  update_on_start: true
+  auto_update: true
+  max_runtime: 86400  # 24 hours in seconds
+  memory_limit: "2G"
+  cpu_limit: 2
+
+# Custom Payloads (optional)
+custom_payloads:
+  xss: "/path/to/xss-payloads.txt"
+  sqli: "/path/to/sqli-payloads.txt"
+  lfi: "/path/to/lfi-payloads.txt"
+  rce: "/path/to/rce-payloads.txt"
+
+# Exclusion Lists
+exclusions:
+  urls:
+    - "*.google-analytics.com"
+    - "*.google.com"
+    - "*.doubleclick.net"
+  ips:
+    - "127.0.0.1"
+    - "::1"
+  params:
+    - "utm_*"
+    - "fbclid"
+    - "gclid"
+
+# Custom Scripts (optional)
+custom_scripts:
+  pre_scan: "/path/to/pre-scan-script.sh"
+  post_scan: "/path/to/post-scan-script.sh"
+  on_find: "/path/to/on-find-script.sh"
+
+# Webhook Configuration (optional)
+webhooks:
+  start_scan: "https://example.com/api/scan/start"
+  finish_scan: "https://example.com/api/scan/finish"
+  new_finding: "https://example.com/api/findings/new"
+  error: "https://example.com/api/error"
+  headers:
+    Authorization: "Bearer your-token-here"
+    Content-Type: "application/json"
+
+# Integration Settings
+integrations:
+  slack:
+    enabled: false
+    webhook_url: ""
+    channel: "#security-alerts"
+  discord:
+    enabled: false
+    webhook_url: ""
+    username: "AMODA Scanner"
+  jira:
+    enabled: false
+    url: "https://your-domain.atlassian.net"
+    email: "user@example.com"
+    api_token: "your-api-token"
+    project_key: "SEC"
+    issue_type: "Bug"
+  github:
+    enabled: false
+    token: "your-github-token"
+    owner: "your-org"
+    repo: "security-repo"
+    labels: ["security", "vulnerability"]
+
+# Auto-Exploitation Settings (use with caution!)
+auto_exploit:
+  enabled: false
+  confirm_before: true
+  max_risk: "medium"
+  allowed_techniques:
+    - "xss"
+    - "sqli"
+    - "lfi"
+    - "rce"
+  excluded_parameters:
+    - "csrf"
+    - "token"
+    - "session"
+  rate_limit: 5  # requests per second
+
+# Legal Notice
+legal_notice: |
+  WARNING: This tool is intended for security testing and educational purposes only.
+  Unauthorized scanning of networks or systems without explicit permission is illegal.
+  The user is responsible for obtaining proper authorization before scanning any target.
+  The developers of this tool are not responsible for any misuse or damage caused by this tool.
